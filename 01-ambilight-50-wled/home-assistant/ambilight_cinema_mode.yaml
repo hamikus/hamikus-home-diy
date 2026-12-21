@@ -1,0 +1,73 @@
+automation:
+  - id: living_room_ambilight_on
+    alias: "Гостиная: включение Ambilight (ТВ + темнота + свет выкл)"
+    trigger:
+      - platform: state
+        entity_id: <TV_ENTITY>
+        to: "on"
+      - platform: state
+        entity_id: <MAIN_LIGHT_ENTITY>
+        to: "off"
+      - platform: state
+        entity_id: sun.sun
+        to: "below_horizon"
+    condition:
+      - condition: state
+        entity_id: <TV_ENTITY>
+        state: "on"
+      - condition: state
+        entity_id: sun.sun
+        state: "below_horizon"
+      - condition: state
+        entity_id: <MAIN_LIGHT_ENTITY>
+        state: "off"
+    action:
+      - service: select.select_option
+        target:
+          entity_id: select.ambilight_tv_live_override
+        data:
+          option: "0"
+      - service: light.turn_on
+        target:
+          entity_id: light.ambilight_tv
+
+  - id: living_room_ambilight_off
+    alias: "Гостиная: выключение Ambilight (выкл ТВ / свет / рассвет)"
+    trigger:
+      - platform: state
+        entity_id: <TV_ENTITY>
+        to:
+          - "off"
+          - "unavailable"
+      - platform: state
+        entity_id: <MAIN_LIGHT_ENTITY>
+        to: "on"
+      - platform: state
+        entity_id: sun.sun
+        to: "above_horizon"
+      - platform: state
+        entity_id: light.ambilight_tv
+        to: "on"
+    condition:
+      - condition: or
+        conditions:
+          - condition: not
+            conditions:
+              - condition: state
+                entity_id: <TV_ENTITY>
+                state: "on"
+          - condition: state
+            entity_id: sun.sun
+            state: "above_horizon"
+          - condition: state
+            entity_id: <MAIN_LIGHT_ENTITY>
+            state: "on"
+    action:
+      - service: select.select_option
+        target:
+          entity_id: select.ambilight_tv_live_override
+        data:
+          option: "2"
+      - service: light.turn_off
+        target:
+          entity_id: light.ambilight_tv
