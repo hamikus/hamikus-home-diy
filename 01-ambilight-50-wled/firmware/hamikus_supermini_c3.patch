@@ -1,0 +1,77 @@
+diff --git a/wled00/cfg.cpp b/wled00/cfg.cpp
+index 2e458e7..15bfe91 100644
+--- a/wled00/cfg.cpp
++++ b/wled00/cfg.cpp
+@@ -157,11 +157,19 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
+ 
+   JsonObject wifi = doc[F("wifi")];
+   noWifiSleep = !(wifi[F("sleep")] | !noWifiSleep); // inverted
++#ifdef HAMIKUS_SUPERMINI_FIX
++  noWifiSleep = true;
++#endif
+   //noWifiSleep = !noWifiSleep;
+   CJSON(force802_3g, wifi[F("phy")]); //force phy mode g?
+ #ifdef ARDUINO_ARCH_ESP32
+   CJSON(txPower, wifi[F("txpwr")]);
++  #ifdef HAMIKUS_SUPERMINI_FIX
++  if (txPower > (uint8_t)WIFI_POWER_13dBm) txPower = (uint8_t)WIFI_POWER_11dBm;
++  txPower = min(max((int)txPower, (int)WIFI_POWER_5dBm), (int)WIFI_POWER_13dBm);
++  #else
+   txPower = min(max((int)txPower, (int)WIFI_POWER_2dBm), (int)WIFI_POWER_19_5dBm);
++  #endif
+ #endif
+ 
+   JsonObject hw = doc[F("hw")];
+diff --git a/wled00/set.cpp b/wled00/set.cpp
+index fb516ac..d34fdda 100644
+--- a/wled00/set.cpp
++++ b/wled00/set.cpp
+@@ -118,11 +118,19 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
+ 
+     #ifdef ARDUINO_ARCH_ESP32
+     int tx = request->arg(F("TX")).toInt();
++    #ifdef HAMIKUS_SUPERMINI_FIX
++    if (tx > (int)WIFI_POWER_13dBm || tx <= 0) tx = (int)WIFI_POWER_11dBm;
++    txPower = min(max(tx, (int)WIFI_POWER_5dBm), (int)WIFI_POWER_13dBm);
++    #else
+     txPower = min(max(tx, (int)WIFI_POWER_2dBm), (int)WIFI_POWER_19_5dBm);
+     #endif
++    #endif
+ 
+     force802_3g = request->hasArg(F("FG"));
+     noWifiSleep = request->hasArg(F("WS"));
++    #ifdef HAMIKUS_SUPERMINI_FIX
++    noWifiSleep = true;
++    #endif
+ 
+     #ifndef WLED_DISABLE_ESPNOW
+     bool oldESPNow = enableESPNow;
+diff --git a/wled00/wled.cpp b/wled00/wled.cpp
+index 308c939..f06db5a 100644
+--- a/wled00/wled.cpp
++++ b/wled00/wled.cpp
+@@ -797,6 +797,9 @@ void WLED::initConnection()
+     DEBUG_PRINT(F("; WiFi sleep ")); DEBUG_PRINTLN(noWifiSleep ? F("disabled."):F("enabled."));
+     WiFi.setTxPower(wifi_power_t(txPower));
+     WiFi.setSleep(!noWifiSleep);
++    #ifdef HAMIKUS_SUPERMINI_FIX
++    esp_wifi_set_ps(WIFI_PS_NONE);
++    #endif
+ #else // ESP8266 accepts a hostname set after WiFi interface initialization
+     DEBUG_PRINT(F("WiFi sleep ")); DEBUG_PRINTLN(noWifiSleep ? F("disabled."):F("enabled."));
+     wifi_set_sleep_type((noWifiSleep) ? NONE_SLEEP_T : MODEM_SLEEP_T);
+diff --git a/wled00/wled.h b/wled00/wled.h
+index 7f264a2..96e24f3 100644
+--- a/wled00/wled.h
++++ b/wled00/wled.h
+@@ -376,7 +376,9 @@ WLED_GLOBAL bool noWifiSleep _INIT(false);
+ WLED_GLOBAL bool force802_3g _INIT(false);
+ #endif // WLED_SAVE_RAM
+ #ifdef ARDUINO_ARCH_ESP32
+-  #if defined(LOLIN_WIFI_FIX) && (defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32S2) || defined(CONFIG_IDF_TARGET_ESP32S3))
++  #if defined(HAMIKUS_SUPERMINI_FIX)
++WLED_GLOBAL uint8_t txPower _INIT(WIFI_POWER_11dBm);
++  #elif defined(LOLIN_WIFI_FIX) && (defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32S2) || defined(CONFIG_IDF_TARGET_ESP32S3))
+ WLED_GLOBAL uint8_t txPower _INIT(WIFI_POWER_8_5dBm);
+   #else
+ WLED_GLOBAL uint8_t txPower _INIT(WIFI_POWER_19_5dBm);
