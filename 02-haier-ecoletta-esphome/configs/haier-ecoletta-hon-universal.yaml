@@ -1,0 +1,56 @@
+esphome:
+  name: haier-ecoletta-hon
+  friendly_name: "Haier AC (hOn)"
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: arduino
+
+logger:
+  level: INFO
+
+# Универсальный режим без зашитых паролей:
+# 1) На первом запуске плата поднимает точку доступа Haier-AC-hOn
+# 2) Подключитесь с телефона, выберите свой домашний Wi-Fi в captive portal
+# 3) После подключения Home Assistant сам найдёт устройство в сети
+wifi:
+  power_save_mode: none
+  reboot_timeout: 0s
+  output_power: 14dBm
+  ap:
+    ssid: "Haier-AC-hOn"
+
+captive_portal:
+
+safe_mode:
+  disabled: true
+
+api:
+
+ota:
+  - platform: esphome
+
+uart:
+  - id: haier_uart
+    baud_rate: 9600
+    tx_pin: GPIO20
+    rx_pin: GPIO21
+
+climate:
+  - platform: haier
+    id: haier_ac
+    name: "Haier AC (hOn)"
+    protocol: hOn
+    uart_id: haier_uart
+    wifi_signal: true
+    supported_modes:
+      - 'OFF'
+      - COOL
+      - HEAT
+      - FAN_ONLY
+      - DRY
+      - HEAT_COOL
+    supported_presets:
+      - BOOST
+      - SLEEP

@@ -79,7 +79,11 @@
 
 ## 5. Прошивка и настройки WLED (`16.0.1`)
 
-1. Прошейте контроллер через браузер на официальном установщике `install.wled.me` (для `ESP32-C3` выбирайте сборку **`DIO`** если обновляетесь по OTA с `0.15.x`) либо соберите кастомную версию с жёстким лимитом `TX Power <= 13 dBm` из папки [`firmware/`](firmware/).
+1. Прошейте контроллер готовым бинарником [`firmware/WLED_16.0.1_ESP32-C3-HamiKus.bin`](firmware/WLED_16.0.1_ESP32-C3-HamiKus.bin) (без зашитых паролей — Wi-Fi настраивается при первом старте через точку доступа `WLED-AP`, потолок `TX Power <= 13 dBm` и `Wi-Fi sleep = OFF` уже зашиты в коде):
+   ```bash
+   esptool.py --chip esp32c3 write_flash 0x10000 firmware/WLED_16.0.1_ESP32-C3-HamiKus.bin
+   ```
+   *(Либо через браузер на официальном установщике `install.wled.me`, выбрав `DIO`, либо пересобрав из исходников с патчем в [`firmware/`](firmware/).)*
 2. Подключите к домашней сети `2.4 ГГц` (`<YOUR_WIFI_SSID>`) и закрепите за устройством статический IP в DHCP роутера (`<WLED_IP>`).
 3. В разделе **Config → WiFi Setup**:
    - **Disable WiFi sleep:** включить (`sleep: false`)

@@ -36,4 +36,23 @@
    - 9-ка (`ECO09AC`): **`protocol: smartAir2`** → [`configs/ac-bedroom-smartair2.yaml`](configs/ac-bedroom-smartair2.yaml)
 4. **Стабильность Wi-Fi и Алиса.** Задайте `power_save_mode: none`, `output_power: 14dBm`, `reboot_timeout: 0s`, зарезервируйте IP на роутере и при отвалах `4-way handshake` переведите служебную точку `2.4 GHz` в режим `B+G` (с выключенным `PMF`). Для Яндекс Алисы добавьте сущности `climate.*` в белый список `Yaha Cloud`.
 
-Все конфиги обезличены — подставьте свои `<YOUR_WIFI_SSID>` и `<YOUR_WIFI_PASSWORD>` (или через `secrets.yaml`).
+## Готовые универсальные прошивки (`.bin`, без паролей)
+
+Если не хотите собирать ESPHome вручную, в папке [`firmware/`](firmware/) лежат готовые заводские образы (`ESPHome 2026.6.5`, без зашитых Wi-Fi/API/OTA-паролей):
+
+| Файл | Протокол | Проверено на | Точка доступа при первом старте |
+|---|---|---|---|
+| [`firmware/haier-ecoletta-hon-universal.factory.bin`](firmware/haier-ecoletta-hon-universal.factory.bin) | `hOn` | Haier Ecoletta `ECO12AC` (12-ка) | `Haier-AC-hOn` |
+| [`firmware/haier-ecoletta-smartair2-universal.factory.bin`](firmware/haier-ecoletta-smartair2-universal.factory.bin) | `smartAir2` | Haier Ecoletta `ECO09AC` (9-ка) | `Haier-AC-smartAir2` |
+
+**Как прошить и запустить:**
+1. Подключите `ESP32-C3 SuperMini` по USB-C и залейте нужный `.factory.bin` с адреса `0x0` через браузер (`web.esphome.io`) или `esptool`:
+   ```bash
+   esptool.py --chip esp32c3 write_flash 0x0 firmware/haier-ecoletta-hon-universal.factory.bin
+   ```
+2. После подачи питания плата поднимет открытую Wi-Fi точку доступа (`Haier-AC-hOn` или `Haier-AC-smartAir2`).
+3. Подключитесь с телефона, выберите свой домашний Wi-Fi `2.4 ГГц` в окне Captive Portal — плата перезагрузится, подключится к сети и сама появится в **Home Assistant**.
+
+Исходники универсальных конфигов: [`configs/haier-ecoletta-hon-universal.yaml`](configs/haier-ecoletta-hon-universal.yaml) и [`configs/haier-ecoletta-smartair2-universal.yaml`](configs/haier-ecoletta-smartair2-universal.yaml).
+
+Обычные обезличенные YAML-шаблоны (если собираете под свой `secrets.yaml`): [`configs/ac-living-room-hon.yaml`](configs/ac-living-room-hon.yaml) и [`configs/ac-bedroom-smartair2.yaml`](configs/ac-bedroom-smartair2.yaml).
