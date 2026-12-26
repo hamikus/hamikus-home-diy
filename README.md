@@ -9,7 +9,7 @@
 | № | Проект | Папка |
 |---|---|---|
 | **01** | **Ambilight для ТВ 50" за ~2 170 ₽ без HDMI-граббера (WLED + Android TV)** | [`01-ambilight-50-wled/`](01-ambilight-50-wled/) |
-| **02** | *В разработке:* DIY ESPHome-донгл для кондиционеров Haier Ecoletta (ESP32-C3) | — |
+| **02** | **DIY Wi-Fi донгл для кондиционеров Haier Ecoletta (ESP32-C3 + ESPHome)** | [`02-haier-ecoletta-esphome/`](02-haier-ecoletta-esphome/) |
 
 ## Лицензия
 

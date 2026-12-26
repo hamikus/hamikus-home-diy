@@ -1,0 +1,50 @@
+esphome:
+  name: haier-ac-09
+  friendly_name: "Кондиционер Спальня"
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: arduino
+
+logger:
+  level: DEBUG
+
+wifi:
+  ssid: "<YOUR_WIFI_SSID>"
+  password: "<YOUR_WIFI_PASSWORD>"
+  power_save_mode: none
+  reboot_timeout: 0s
+  output_power: 14dBm
+
+safe_mode:
+  disabled: true
+
+api:
+
+ota:
+  - platform: esphome
+
+uart:
+  - id: haier_uart
+    baud_rate: 9600
+    tx_pin: GPIO20
+    rx_pin: GPIO21
+
+climate:
+  - platform: haier
+    id: haier_ac
+    name: "Кондиционер Спальня"
+    protocol: smartAir2
+    uart_id: haier_uart
+    wifi_signal: true
+    supported_modes:
+      - 'OFF'
+      - COOL
+      - HEAT
+      - FAN_ONLY
+      - DRY
+      - HEAT_COOL
+    supported_presets:
+      - BOOST
+      - AWAY
